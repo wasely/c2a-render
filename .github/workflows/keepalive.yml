@@ -1,0 +1,12 @@
+# Render's free plan sleeps a service after 15 minutes with no requests to its onrender.com address.
+# API traffic arrives through the Cloudflare tunnel, which Render does not count, so ping it here.
+name: keepalive
+on:
+  schedule: [{ cron: "*/5 * * * *" }]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl -fsS -m 90 --retry 3 https://memecoinapi-api.onrender.com/health -o /dev/null -w "%{http_code} %{time_total}s\n"
